@@ -1,3 +1,5 @@
+// HI
+
 const catalogs = {
   'Haircare': {
     subcategories: [
