@@ -1,0 +1,60 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Marea Azul — Belleza y cuidado personal',
+	description = 'Descubre Marea Azul: skincare, cuidado capilar, fragancias y productos de belleza para acompañar tus rituales. El placer de elegirte, todos los días.',
+} = Astro.props;
+const isAdmin = title.startsWith('Administración');
+const publicSiteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://webyonel.github.io/marea-azul').replace(/\/+$/, '');
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const basePath = baseUrl.replace(/\/$/, '');
+const pathname = Astro.url.pathname.startsWith(`${basePath}/`)
+	? Astro.url.pathname.slice(basePath.length)
+	: Astro.url.pathname;
+const routePath = pathname.replace(/\/+$/, '');
+const canonicalUrl = `${publicSiteUrl}${routePath ? `${routePath}/` : '/'}`;
+const socialImageUrl = `${publicSiteUrl}/social-preview.jpg`;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#071b3d" />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/jpeg" href={`${baseUrl}media/logos/logo.jpg`} />
+		{!isAdmin && <link rel="canonical" href={canonicalUrl} />}
+		{!isAdmin && <meta property="og:site_name" content="Marea Azul" />}
+		{!isAdmin && <meta property="og:type" content="website" />}
+		{!isAdmin && <meta property="og:locale" content="es_CU" />}
+		{!isAdmin && <meta property="og:title" content={title} />}
+		{!isAdmin && <meta property="og:description" content={description} />}
+		{!isAdmin && <meta property="og:url" content={canonicalUrl} />}
+		{!isAdmin && <meta property="og:image" content={socialImageUrl} />}
+		{!isAdmin && <meta property="og:image:secure_url" content={socialImageUrl} />}
+		{!isAdmin && <meta property="og:image:type" content="image/jpeg" />}
+		{!isAdmin && <meta property="og:image:width" content="1200" />}
+		{!isAdmin && <meta property="og:image:height" content="630" />}
+		{!isAdmin && <meta property="og:image:alt" content="Marea Azul — belleza y cuidado personal" />}
+		{!isAdmin && <meta name="twitter:card" content="summary_large_image" />}
+		{!isAdmin && <meta name="twitter:title" content={title} />}
+		{!isAdmin && <meta name="twitter:description" content={description} />}
+		{!isAdmin && <meta name="twitter:image" content={socialImageUrl} />}
+		{isAdmin && <meta name="robots" content="noindex, nofollow" />}
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet" />
+		<link rel="stylesheet" href={`${baseUrl}media/styles.css`} />
+		{isAdmin && <link rel="stylesheet" href={`${baseUrl}media/admin.css`} />}
+		<title>{title}</title>
+	</head>
+	<body data-site-base={baseUrl}>
+		<div id="app-errors" class="app-errors" role="alert" aria-live="assertive" hidden></div>
+		<slot />
+	</body>
+</html>

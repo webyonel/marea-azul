@@ -1,0 +1,117 @@
+---
+import Layout from "../layouts/Layout.astro";
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<Layout title="Administración — Marea Azul">
+
+  <main class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <a href={baseUrl} class="admin-logo"><img src={`${baseUrl}media/logos/mareaazul.png`} alt="Marea Azul"></a>
+      <p class="admin-eyebrow">ESPACIO PRIVADO</p>
+      <h1>Bienvenida</h1>
+      <label>Email<input name="email" type="email" autocomplete="username" placeholder="Tu email" required></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required></label>
+      <button class="admin-button" type="submit">ENTRAR AL PANEL <span>↗</span></button>
+      <p class="login-error" id="login-error" role="status" aria-live="polite"></p>
+      <small>Accede con una cuenta creada en Supabase Auth.</small>
+    </form>
+  </main>
+  <div class="admin-app" id="admin-app" hidden>
+    <aside class="admin-sidebar">
+      <a href={baseUrl} class="admin-logo"><img src={`${baseUrl}media/logos/mareaazul.png`} alt="Marea Azul"></a>
+      <p class="admin-eyebrow">ADMINISTRACIÓN</p>
+      <nav class="admin-nav" aria-label="Secciones del panel">
+        <button class="admin-nav-item active" data-panel="products-panel">Productos</button>
+        <button class="admin-nav-item" data-panel="offers-panel">Ofertas</button>
+        <button class="admin-nav-item" data-panel="subcategories-panel">Subcategorías</button>
+        <button class="admin-nav-item" data-panel="appearance-panel">Apariencia</button>
+      </nav>
+      <button class="logout-button" id="logout-button">Cerrar sesión</button>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><p class="admin-eyebrow">MAREA AZUL · PANEL</p><h1 id="panel-heading">Productos</h1></div><a href={baseUrl} target="_blank" rel="noopener" class="view-site">Ver tienda ↗</a></header>
+      <section class="admin-panel-section active" id="products-panel">
+        <div class="admin-section-heading"><div><h2>Catálogo</h2><p>Crea y administra productos organizados por categoría.</p></div><button class="admin-button small" id="new-product-button">＋ Nuevo producto</button></div>
+        <div class="admin-modal" id="product-modal" hidden>
+        <form class="admin-form product-editor" id="product-form" role="dialog" aria-modal="true" aria-labelledby="product-form-title">
+          <input type="hidden" name="id">
+          <div class="form-title-row"><h3 id="product-form-title">Nuevo producto</h3><button type="button" class="text-button" id="cancel-product">Cancelar</button></div>
+          <div class="admin-form-grid">
+            <label>Nombre<input name="name" required></label>
+            <label>Categoría<select name="category" required></select></label>
+            <label>Subcategoría<input name="subcategory" placeholder="Ej. Hidratación"></label>
+            <label>Precio (USD)<input name="price" type="number" min="0" step="0.01" required></label>
+            <label class="wide">Descripción<textarea name="description" rows="3"></textarea></label>
+            <label>Foto del producto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Se reduce automáticamente al guardar. Si editas, déjala vacía para conservar la foto.</small></label>
+            <label>Tallas disponibles<input name="sizes" placeholder="S, M, L, XL (opcional)"></label>
+          </div>
+          <button class="admin-button" type="submit">GUARDAR PRODUCTO</button>
+        </form>
+        </div>
+        <div class="product-groups" id="product-groups"></div>
+      </section>
+      <section class="admin-panel-section" id="offers-panel">
+        <div class="admin-section-heading"><div><h2>Ofertas</h2><p>Elige un producto existente y define su precio rebajado.</p></div></div>
+        <form class="admin-form offer-editor" id="offer-form">
+          <label>Producto<select name="productId" id="offer-product" required></select></label>
+          <label>Nuevo precio (USD)<input name="salePrice" id="sale-price" type="number" min="0" step="0.01" required></label>
+          <div class="discount-preview" id="discount-preview">El descuento aparecerá aquí</div>
+          <button class="admin-button" type="submit">PUBLICAR OFERTA</button>
+        </form>
+        <div class="admin-offers-list" id="admin-offers-list"></div>
+      </section>
+      <section class="admin-panel-section" id="subcategories-panel">
+        <div class="admin-section-heading"><div><h2>Subcategorías</h2><p>Organiza los rituales que se muestran dentro de cada categoría.</p></div></div>
+        <div class="subcategory-toolbar">
+          <label>Categoría<select id="subcategory-category" required></select></label>
+          <button class="admin-button small" id="new-subcategory-button" type="button">＋ Nueva subcategoría</button>
+        </div>
+        <form class="admin-form subcategory-editor" id="subcategory-form" hidden>
+          <input type="hidden" name="id">
+          <input type="hidden" name="categoryId">
+          <h3 id="subcategory-form-title">Nueva subcategoría</h3>
+          <label>Nombre<input name="name" required maxlength="80" placeholder="Ej. Limpieza facial"></label>
+          <label>Foto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>Se comprime automáticamente al subirla. Obligatoria al crear; al editar, déjala vacía para conservarla.</small></label>
+          <img class="subcategory-image-preview" id="subcategory-image-preview" alt="Vista previa de la subcategoría" hidden>
+          <div class="subcategory-form-actions"><button class="admin-button" type="submit">GUARDAR SUBCATEGORÍA</button><button class="text-button" id="cancel-subcategory" type="button">Cancelar</button></div>
+        </form>
+        <div class="subcategory-admin-list" id="subcategory-admin-list" aria-live="polite"></div>
+      </section>
+      <section class="admin-panel-section" id="appearance-panel">
+        <div class="admin-section-heading"><div><h2>Imagen y eslogan</h2><p>Personaliza el hero de Inicio y el fondo de Productos.</p></div></div>
+        <form class="admin-form appearance-form" id="appearance-form">
+          <h3>Hero de Inicio</h3>
+          <label>Frase principal<input name="heroPrefix" placeholder="El placer de"></label>
+          <label>Frase destacada<input name="heroHighlight" placeholder="elegirte"></label>
+          <label>Final del eslogan<input name="heroSuffix" placeholder="todos los días."></label>
+          <div class="hero-image-slots" aria-label="Imágenes del hero en orden de prioridad">
+            {Array.from({ length: 3 }, (_, index) => {
+              const slot = index + 1;
+              return (
+                <div class="hero-image-slot">
+                  <p class="hero-image-priority">Imagen {slot} · Prioridad {slot}</p>
+                  <img class="hero-image-preview" id={`hero-preview-${slot}`} alt={`Vista previa de la imagen ${slot}`} hidden />
+                  <p class="hero-image-empty" id={`hero-empty-${slot}`}>Sin imagen asignada</p>
+                  <label>Seleccionar o reemplazar<input name={`heroImage${slot}`} type="file" accept="image/jpeg,image/png,image/webp" /><small>Se comprime automáticamente.</small></label>
+                  <label class="hero-image-remove"><input name={`removeHeroImage${slot}`} type="checkbox" /> Quitar esta imagen</label>
+                </div>
+              );
+            })}
+          </div>
+          <p class="appearance-help">Puedes guardar hasta 3 imágenes. Se mostrarán en el orden indicado y cambiarán cada 2 segundos.</p>
+          <label>Tasa de cambio (CUP por 1 USD)<input name="exchangeRate" type="number" min="1" step="1" placeholder="320"></label>
+          <hr>
+          <h3>Fondo de Productos</h3>
+          <label>Foto de fondo<input name="categoryImage" type="file" accept="image/jpeg,image/png,image/webp"><small>Se comprime automáticamente antes de subirla.</small></label>
+          <button class="admin-button" type="submit">GUARDAR APARIENCIA</button>
+        </form>
+        <div class="appearance-previews"><figure><img id="hero-preview" alt="Vista previa del hero"><figcaption>Hero de Inicio</figcaption></figure><figure><img id="category-preview" alt="Vista previa del fondo de productos"><figcaption>Fondo de Productos</figcaption></figure></div>
+      </section>
+    </main>
+  </div>
+  <div class="admin-toast" id="admin-toast" role="status"></div>
+  <script>
+    import '../scripts/admin-auth';
+  </script>
+
+</Layout>

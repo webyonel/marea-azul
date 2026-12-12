@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { categories } from '../../data/categories';
+
+export function getStaticPaths() {
+	return categories.map((category) => ({
+		params: { slug: category.slug },
+		props: { categoryName: category.name },
+	}));
+}
+
+const { categoryName } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Layout title={`${categoryName} — Marea Azul`}>
+	<a class="floating-back" href={`${baseUrl}productos/`} aria-label="Volver a categorías">
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+	</a>
+	<main class="category-detail-main">
+		<header class="category-title">
+			<p class="eyebrow">MAREA AZUL · PRODUCTOS</p>
+			<h1 id="category-title">{categoryName}</h1>
+			<p>Encuentra tus esenciales para cada ritual.</p>
+		</header>
+		<section class="subcategory-section" aria-label="Subcategorías" aria-busy="true">
+			<div class="subcategory-list" id="subcategory-list" role="status" aria-label="Cargando subcategorías">
+				{Array.from({ length: 3 }).map(() => (
+					<div class="category-loading-subcategory" aria-hidden="true">
+						<span class="category-loading-photo"></span>
+						<span class="category-loading-line"></span>
+					</div>
+				))}
+			</div>
+		</section>
+		<section class="category-products" aria-busy="true">
+			<div class="category-results-heading">
+				<h2 id="subcategory-title">Todos los productos</h2>
+				<span id="result-count" role="status">Cargando productos…</span>
+			</div>
+			<div class="category-product-grid" id="category-product-grid" role="status" aria-label="Cargando productos">
+				{Array.from({ length: 6 }).map(() => (
+					<div class="category-loading-product" aria-hidden="true">
+						<span class="category-loading-product-photo"></span>
+						<span class="category-loading-line short"></span>
+						<span class="category-loading-line"></span>
+						<span class="category-loading-line shorter"></span>
+					</div>
+				))}
+			</div>
+		</section>
+	</main>
+	<script>
+		import '../../scripts/category-catalog';
+	</script>
+</Layout>

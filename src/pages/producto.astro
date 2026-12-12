@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<Layout title="Producto — Marea Azul">
+
+  <header class="product-detail-header"><a class="floating-back product-back" href={`${baseUrl}productos/`} aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a><a href={baseUrl} class="wordmark"><img class="brand-logo" src={`${baseUrl}media/logos/mareaazul.png`} alt="Marea Azul"></a></header>
+  <main class="product-detail-layout">
+    <div class="product-detail-photo" id="product-photo-frame" aria-busy="true">
+      <div class="product-photo-loading" id="product-photo-loading" role="status" aria-label="Cargando foto del producto"></div>
+      <p class="product-photo-error" id="product-photo-error" hidden>No se pudo cargar la foto del producto.</p>
+      <img id="product-photo" alt="" hidden>
+    </div>
+    <section class="product-detail-info" id="product-detail-info" aria-busy="true">
+      <div class="product-info-loading" id="product-info-loading" role="status" aria-label="Cargando información del producto">
+        <span class="product-loading-line eyebrow"></span>
+        <span class="product-loading-line title"></span>
+        <span class="product-loading-line title shorter"></span>
+        <span class="product-loading-line price"></span>
+        <span class="product-loading-line description"></span>
+        <span class="product-loading-line description"></span>
+        <span class="product-loading-line description short"></span>
+        <span class="product-loading-button"></span>
+      </div>
+      <div id="product-info-content" hidden>
+        <p class="eyebrow" id="product-category"></p>
+        <h1 id="product-name"></h1>
+        <p class="product-detail-price"><strong id="product-usd"></strong><span id="product-cup"></span></p>
+        <p class="product-description" id="product-description"></p>
+        <div class="size-picker" id="size-picker" hidden><p>Tallas disponibles</p><div id="size-options"></div></div>
+        <a class="button button-dark whatsapp-button" id="whatsapp-link" target="_blank" rel="noopener"><span>SABER MÁS POR WHATSAPP</span><b>↗</b></a>
+        <p class="product-contact-note">Te ayudaremos con disponibilidad y detalles del producto.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    import '../scripts/product-detail';
+  </script>
+
+</Layout>

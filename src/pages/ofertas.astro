@@ -1,0 +1,42 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { categories } from "../data/categories";
+
+const offerCategories = [{ name: 'Todos' }, ...categories];
+const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+<Layout title="Ofertas — Marea Azul">
+
+  <header class="header">
+    <a class="wordmark" href={baseUrl} aria-label="Marea Azul inicio"><img class="brand-logo" src={`${baseUrl}media/logos/mareaazul.png`} alt="Marea Azul"></a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href={baseUrl}>INICIO</a><a href={`${baseUrl}productos/`}>PRODUCTOS</a><a href={`${baseUrl}ofertas/`} class="active">OFERTAS</a>
+    </nav>
+  </header>
+  <main class="offers-main">
+    <section class="offers-intro"><p class="eyebrow">SELECCIÓN ESPECIAL</p><h1>Un detalle para <em>ti</em></h1><p>Algunos de tus favoritos, ahora a un precio especial.</p></section>
+    <section class="offers-catalog" aria-label="Productos en oferta">
+      <div class="offer-filters" id="offer-filters" aria-label="Filtrar ofertas por categoría" data-active-category="Todos">
+        {offerCategories.map((category, index) => (
+          <button class={`offer-filter${index === 0 ? ' active' : ''}`} data-category={category.name} type="button">{category.name}</button>
+        ))}
+      </div>
+      <p class="offers-count" id="offers-count" role="status">Cargando ofertas…</p>
+      <div class="offers-grid" id="offers-grid" aria-busy="true" role="status" aria-label="Cargando ofertas">
+        {Array.from({ length: 4 }).map(() => (
+          <div class="offer-loading-card" aria-hidden="true">
+            <span class="offer-loading-image"></span>
+            <span class="offer-loading-line short"></span>
+            <span class="offer-loading-line"></span>
+            <span class="offer-loading-line shorter"></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+  <footer class="home-footer"><small>© 2026 MAREA AZUL · CON CARIÑO, PARA TI</small></footer>
+  <script>
+    import '../scripts/offers-catalog';
+  </script>
+
+</Layout>

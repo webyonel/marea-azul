@@ -1,0 +1,48 @@
+name: Deploy Astro to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://webyonel.github.io/marea-azul' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify Supabase build variables
+        run: |
+          test -n "$PUBLIC_SUPABASE_URL" || { echo "::error::Add the PUBLIC_SUPABASE_URL repository variable."; exit 1; }
+          test -n "$PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Add the PUBLIC_SUPABASE_PUBLISHABLE_KEY repository variable."; exit 1; }
+
+      - name: Build Astro site and upload Pages artifact
+        uses: withastro/action@v6
+        with:
+          node-version: 22
+          package-manager: pnpm@11.22.0
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
