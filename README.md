@@ -17,7 +17,6 @@ Configura también `PUBLIC_SITE_URL` con la URL pública final; se usa para los 
 
 ## Supabase
 
-- La migración inicial se encuentra en `supabase/migrations/`.
 - `public.categories` contiene las 12 categorías ordenadas de la tienda.
 - `public.subcategories` vincula subcategorías (nombre y foto) con su categoría. El panel permite crearlas, editarlas y eliminarlas; se muestran en la página de categoría correspondiente.
 - `public.site_settings` guarda el eslogan del hero, tasa CUP/USD y hasta tres imágenes rotativas; el Inicio alterna las imágenes en el orden configurado cada dos segundos.

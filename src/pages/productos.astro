@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <Layout title="Productos — Marea Azul">
-
+	<div class="products-page">
   <header class="header">
     <a class="wordmark" href={baseUrl} aria-label="Marea Azul inicio"><img class="brand-logo" src={`${baseUrl}media/logos/mareaazul.png`} alt="Marea Azul"></a>
     <nav class="main-nav" aria-label="Navegación principal">
@@ -29,5 +29,5 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
   <script>
     import '../scripts/sync-appearance';
   </script>
-
+	</div>
 </Layout>
