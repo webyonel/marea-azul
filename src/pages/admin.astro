@@ -43,7 +43,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
             <label>Precio (USD)<input name="price" type="number" min="0" step="0.01" required></label>
             <label class="wide">Descripción<textarea name="description" rows="3"></textarea></label>
             <label>Foto del producto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Se reduce automáticamente al guardar. Si editas, déjala vacía para conservar la foto.</small></label>
-            <label>Tallas disponibles<input name="sizes" placeholder="S, M, L, XL (opcional)"></label>
           </div>
           <button class="admin-button" type="submit">GUARDAR PRODUCTO</button>
         </form>

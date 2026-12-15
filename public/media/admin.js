@@ -331,7 +331,9 @@ $('#product-form').addEventListener('submit',async event=>{
     if(!supabase)throw new Error('No hay conexión con Supabase.');
     const optimizedImage=file?await optimizeImage(file):null;
     const image=optimizedImage?await uploadProductImage(optimizedImage.dataURL):existing?.image||'';
-    const values={name:String(data.get('name')).trim(),category:String(data.get('category')),subcategory:String(data.get('subcategory')||'')||null,price:Number(data.get('price')),description:String(data.get('description')||'').trim(),image,tag:existing?.tag||'',sizes:String(data.get('sizes')||'').split(',').map(size=>size.trim()).filter(Boolean),is_active:true};
+    const sizesField=form.elements.namedItem('sizes');
+    const sizes=sizesField?String(data.get('sizes')||'').split(',').map(size=>size.trim()).filter(Boolean):existing?.sizes||[];
+    const values={name:String(data.get('name')).trim(),category:String(data.get('category')),subcategory:String(data.get('subcategory')||'')||null,price:Number(data.get('price')),description:String(data.get('description')||'').trim(),image,tag:existing?.tag||'',sizes,is_active:true};
     const response=existing
       ?await supabase.from('products').update({...values,updated_at:new Date().toISOString()}).eq('id',existing.id).select('id,name,category,subcategory,description,price,sale_price,image,tag,sizes,is_active,created_at').single()
       :await supabase.from('products').insert(values).select('id,name,category,subcategory,description,price,sale_price,image,tag,sizes,is_active,created_at').single();
