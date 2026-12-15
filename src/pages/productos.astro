@@ -27,7 +27,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
     </section>
   </main>
   <script>
-    import '../scripts/sync-appearance';
+    import { syncAppearance } from '../scripts/sync-appearance';
+    void syncAppearance();
   </script>
 	</div>
 </Layout>

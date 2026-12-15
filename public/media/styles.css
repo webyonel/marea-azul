@@ -23,7 +23,7 @@ body>main>.categories,body>main>.featured,body>main>.offer,body>main>.about,body
 .products-page{min-height:100vh;background:#fff}
 .products-page .header{z-index:2}
 .category-list{display:flex;flex-direction:column;gap:9px;padding-top:9px;position:relative;isolation:isolate;overflow:hidden}
-.category-list:before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--category-bg-image,url('img/categorias_fondo.avif'));background-position:center;background-size:cover;background-repeat:no-repeat}
+.category-list:before{content:"";position:absolute;inset:0;z-index:-2;background-color:#f4f2ec;background-image:var(--category-bg-image,none);background-position:center;background-size:cover;background-repeat:no-repeat}
 .category-list:after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.24);pointer-events:none}
 .category-row{height:clamp(78px,8vw,108px);min-height:78px;position:relative;display:flex;align-items:center;padding:0 6%;overflow:hidden;color:#fff;background:transparent;text-decoration:none}
 .category-row:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,20,43,.62),rgba(5,20,43,.08) 80%);transition:background .3s}
