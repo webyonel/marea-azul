@@ -26,7 +26,7 @@ Configura también `PUBLIC_SITE_URL` con la URL pública final; se usa para los 
 - RLS está habilitado. Los visitantes solo pueden leer productos activos; no hay políticas públicas de escritura.
 - Las páginas de Inicio, Categoría y Ofertas consultan Supabase. Si la conexión falla, Inicio y Categoría conservan su comportamiento local de respaldo.
 
-El panel usa Supabase Auth para iniciar sesión. Apariencia, subcategorías y ofertas se guardan en Supabase; la edición general de productos desde el panel todavía usa almacenamiento local.
+El panel usa Supabase Auth para iniciar sesión. Productos, ofertas, subcategorías, imágenes de apariencia y ajustes se guardan en Supabase.
 
 ## Comandos
 

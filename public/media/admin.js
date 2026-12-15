@@ -1,4 +1,3 @@
-const PRODUCT_KEY='marea-admin-products';
 const SETTINGS_KEY='marea-site-settings';
 const supabase=window.mareaSupabase;
 const siteBase=document.body?.dataset.siteBase||'/';
@@ -11,29 +10,34 @@ let categories=['Skincare','Bodycare','Haircare','Makeup','VS PINK',"Victoria's 
 let categoryRows=[];
 let subcategories=[];
 let subcategoryLoadError='';
-const demoProducts=[
-  {id:'sample-skin-cream',name:'Crema hidratante',category:'Skincare',subcategory:'Hidratación',price:20,description:'Hidratación ligera para acompañar tu ritual diario de cuidado facial.',image:'https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=700&q=80'},
-  {id:'sample-hair-shampoo',name:'Shampoo hidratante',category:'Haircare',subcategory:'Shampoo',price:16,description:'Limpieza suave e hidratación para que tu cabello se sienta fresco y cuidado.',image:'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80'},
-  {id:'sample-body-exfoliant',name:'Exfoliante de azúcar',category:'Bodycare',subcategory:'Exfoliantes corporales',price:13,description:'Exfoliación corporal para dejar la piel suave y renovada.',image:'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=700&q=80'},
-  {id:'sample-bath-gel',name:'Gel de baño suave',category:'Bath & Body Works',subcategory:'Geles de baño',price:12,description:'Un gel delicado para convertir tu baño diario en un pequeño ritual de bienestar.',image:'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=700&q=80'},
-  {id:'sample-clothing',name:'Conjunto esencial',category:'Clothing',subcategory:'Conjuntos',price:29,description:'Un conjunto cómodo y femenino para sentirte bien todos los días.',image:'https://images.unsplash.com/photo-1596783074918-c84cb06531ca?auto=format&fit=crop&w=700&q=80',sizes:['S','M','L','XL']}
-];
 function readJSON(key,fallback){try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value)}catch{return fallback}}
-let products=readJSON(PRODUCT_KEY,demoProducts);
+let products=[];
+let productsLoadState='loading';
 let offerProducts=[];
 let offers=[];
 let offerLoadState='loading';
 let settings=readJSON(SETTINGS_KEY,{});
-if(localStorage.getItem(PRODUCT_KEY)===null)localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));
 if(localStorage.getItem(SETTINGS_KEY)===null)localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
 const $=(selector,root=document)=>root.querySelector(selector);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function showFetchError(context,error,fallback){if(window.mareaReportAppError)window.mareaReportAppError(context,error,fallback);else console.error(context,error)}
 function clearFetchError(context){window.mareaClearAppError?.(context)}
-function persist(){localStorage.setItem(PRODUCT_KEY,JSON.stringify(products));}
 function notify(message){const toast=$('#admin-toast');toast.textContent=message;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400)}
 function imageURL(image){return image||''}
+function normalizeProduct(product){return{...product,price:Number(product.price),sale_price:product.sale_price===null?null:Number(product.sale_price),subcategory:product.subcategory||'',sizes:Array.isArray(product.sizes)?product.sizes:[]}}
+async function loadProducts(){
+  try{
+    if(!supabase)throw new Error('No hay conexión con Supabase.');
+    const {data,error}=await supabase.from('products').select('id,name,category,subcategory,description,price,sale_price,image,tag,sizes,is_active,created_at').eq('is_active',true).order('created_at',{ascending:false});
+    if(error)throw error;
+    products=(data||[]).map(normalizeProduct);productsLoadState='ready';clearFetchError('Productos del panel');renderGroups();
+  }catch(error){
+    products=[];productsLoadState='error';showFetchError('Productos del panel',error,'No se pudo cargar el catálogo de Supabase.');renderGroups();
+  }
+}
 function renderGroups(){
+  if(productsLoadState==='loading'){$('#product-groups').textContent='Cargando productos desde Supabase…';return}
+  if(productsLoadState==='error'){$('#product-groups').textContent='No se pudieron cargar los productos. Revisa el aviso de error.';return}
   if(!categories.length){$('#product-groups').textContent='No hay categorías activas disponibles.';return}
   $('#product-groups').innerHTML=categories.map(category=>{
     const items=products.filter(product=>product.category===category);
@@ -243,6 +247,15 @@ async function uploadSubcategoryImage(dataURL){
   return supabase.storage.from('site-appearance').getPublicUrl(data.path).data.publicUrl;
 }
 
+async function uploadProductImage(dataURL){
+  const blob=await fetch(dataURL).then(response=>response.blob());
+  const extension=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
+  const path=`products/${crypto.randomUUID()}.${extension}`;
+  const {data,error}=await supabase.storage.from('site-appearance').upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});
+  if(error)throw error;
+  return supabase.storage.from('site-appearance').getPublicUrl(data.path).data.publicUrl;
+}
+
 async function loadCategoriesAndSubcategories(){
   if(!supabase){
     subcategoryLoadError='No hay conexión con Supabase.';
@@ -285,7 +298,7 @@ $('#product-form select[name="category"]').addEventListener('change',event=>rend
 $('#cancel-product').addEventListener('click',resetProductForm);
 $('#product-modal').addEventListener('click',event=>{if(event.target.id==='product-modal')resetProductForm()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('#product-modal').hidden)resetProductForm()});
-$('#product-groups').addEventListener('click',event=>{
+$('#product-groups').addEventListener('click',async event=>{
   const add=event.target.closest('[data-add-category]');
   if(add){openProductForm(null,add.dataset.addCategory);return}
   const toggle=event.target.closest('.product-group-toggle');
@@ -295,17 +308,44 @@ $('#product-groups').addEventListener('click',event=>{
   }
   const edit=event.target.closest('[data-edit-product]');const remove=event.target.closest('[data-delete-product]');
   if(edit){openProductForm(products.find(product=>product.id===edit.dataset.editProduct));return}
-  if(remove){const id=remove.dataset.deleteProduct;products=products.filter(product=>product.id!==id);persist();renderGroups();notify('Producto eliminado localmente.')}
+  if(remove){
+    const product=products.find(item=>item.id===remove.dataset.deleteProduct);if(!product)return;
+    remove.disabled=true;
+    try{
+      const {error}=await supabase.from('products').delete().eq('id',product.id);
+      if(error)throw error;
+      products=products.filter(item=>item.id!==product.id);renderGroups();
+      clearFetchError('Guardar producto');clearFetchError('Eliminar producto');
+      notify('Producto eliminado de Supabase.');void loadOfferProducts();
+    }catch(error){
+      showFetchError('Eliminar producto',error,'No se eliminó el producto. Revisa la conexión y los permisos.');
+      notify('No se pudo eliminar el producto.');remove.disabled=false;
+    }
+  }
 });
 $('#product-form').addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget;const data=new FormData(form);const id=data.get('id');const existing=products.find(product=>product.id===id);const file=form.elements.image.files[0];
+  const submit=form.querySelector('button[type="submit"]');const submitLabel=submit.textContent;
+  submit.disabled=true;submit.textContent='GUARDANDO…';
   try{
+    if(!supabase)throw new Error('No hay conexión con Supabase.');
     const optimizedImage=file?await optimizeImage(file):null;
-    const image=optimizedImage?.dataURL||existing?.image||'';
-    const product={id:id||`product-${Date.now()}`,name:String(data.get('name')).trim(),category:data.get('category'),subcategory:String(data.get('subcategory')).trim(),price:Number(data.get('price')),description:String(data.get('description')).trim(),image,sizes:String(data.get('sizes')).split(',').map(size=>size.trim()).filter(Boolean)};
-    if(existing)products=products.map(item=>item.id===id?product:item);else products.unshift(product);
-    persist();renderGroups();resetProductForm();notify((existing?'Producto actualizado localmente.':'Producto creado localmente.')+compressionSummary([optimizedImage]));
-  }catch(error){showFetchError('Imagen del producto',error,'No se guardaron los cambios.');notify('No se pudo procesar la imagen.')}
+    const image=optimizedImage?await uploadProductImage(optimizedImage.dataURL):existing?.image||'';
+    const values={name:String(data.get('name')).trim(),category:String(data.get('category')),subcategory:String(data.get('subcategory')||'')||null,price:Number(data.get('price')),description:String(data.get('description')||'').trim(),image,tag:existing?.tag||'',sizes:String(data.get('sizes')||'').split(',').map(size=>size.trim()).filter(Boolean),is_active:true};
+    const response=existing
+      ?await supabase.from('products').update({...values,updated_at:new Date().toISOString()}).eq('id',existing.id).select('id,name,category,subcategory,description,price,sale_price,image,tag,sizes,is_active,created_at').single()
+      :await supabase.from('products').insert(values).select('id,name,category,subcategory,description,price,sale_price,image,tag,sizes,is_active,created_at').single();
+    if(response.error)throw response.error;
+    const saved=normalizeProduct(response.data);
+    if(existing)products=products.map(item=>item.id===saved.id?saved:item);else products.unshift(saved);
+    productsLoadState='ready';renderGroups();resetProductForm();
+    clearFetchError('Guardar producto');clearFetchError('Productos del panel');
+    notify((existing?'Producto actualizado en Supabase.':'Producto creado en Supabase.')+compressionSummary([optimizedImage]));
+    void loadOfferProducts();
+  }catch(error){
+    showFetchError('Guardar producto',error,'No se guardaron los cambios. Revisa la conexión, los permisos y la imagen.');
+    notify(error.code==='23505'?'Ya existe un producto con esos datos.':'No se pudo guardar el producto.');
+  }finally{submit.disabled=false;submit.textContent=submitLabel}
 });
 $('#offer-product').addEventListener('change',updateDiscountPreview);$('#sale-price').addEventListener('input',updateDiscountPreview);
 $('#offer-form').addEventListener('submit',async event=>{
@@ -450,6 +490,7 @@ $('#subcategory-form').addEventListener('submit',async event=>{
 
 refreshAppearance();
 void loadAppearance();
+void loadProducts();
 void loadOfferProducts();
 void loadCategoriesAndSubcategories().catch(error=>{
   subcategoryLoadError='No se pudieron cargar las categorías y subcategorías.';
