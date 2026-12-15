@@ -3,6 +3,10 @@ const SETTINGS_KEY='marea-site-settings';
 const supabase=window.mareaSupabase;
 const siteBase=document.body?.dataset.siteBase||'/';
 const siteAsset=source=>/^(https?:|data:)/i.test(String(source))?source:String(source).startsWith('/')?`${siteBase}${String(source).replace(/^\/+/, '')}`:source;
+const defaultIntroImages=[
+  'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=85',
+  'https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=700&q=85'
+];
 let categories=['Skincare','Bodycare','Haircare','Makeup','VS PINK',"Victoria's Secret",'Bath & Body Works','Clothing','Bags & Shoes','Accessories','Home','Change'];
 let categoryRows=[];
 let subcategories=[];
@@ -36,7 +40,27 @@ function renderGroups(){
     return `<section class="product-group"><button class="product-group-toggle" type="button" aria-expanded="false"><span class="product-group-title">${esc(category)}</span><span class="product-group-count">${items.length} ${items.length===1?'producto':'productos'}</span><span class="product-group-caret" aria-hidden="true"></span></button><button class="product-group-add" type="button" data-add-category="${esc(category)}" aria-label="Agregar producto a ${esc(category)}" title="Agregar producto a ${esc(category)}">＋</button><div class="product-group-content" inert><div class="product-group-inner">${items.length?items.map(product=>`<article class="admin-product-row"><img src="${esc(imageURL(product.image))}" alt="" onerror="this.style.visibility='hidden'"><div><strong>${esc(product.name)}</strong><small>${esc(product.subcategory||'Sin subcategoría')} · $${Number(product.price).toFixed(2)} USD</small></div><div class="row-actions"><button type="button" data-edit-product="${esc(product.id)}">Editar</button><button type="button" class="delete-action" data-delete-product="${esc(product.id)}">Eliminar</button></div></article>`).join(''):'<p class="admin-empty">Aún no hay productos en esta categoría.</p>'}</div></div></section>`;
   }).join('');
 }
-function renderProductCategories(selected=''){ $('#product-form select[name="category"]').innerHTML=categories.map(category=>`<option value="${esc(category)}" ${category===selected?'selected':''}>${esc(category)}</option>`).join(''); }
+function renderProductCategories(selected=''){
+  const select=$('#product-form select[name="category"]');
+  select.innerHTML=categories.map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
+  const category=selected||categories[0]||'';
+  if(category)select.value=category;
+  renderProductSubcategories(category);
+}
+function renderProductSubcategories(categoryName,selected=''){
+  const select=$('#product-form select[name="subcategory"]');
+  const category=categoryRows.find(item=>item.name===categoryName);
+  const options=category?subcategories.filter(item=>item.category_id===category.id):[];
+  const hasSelected=options.some(item=>item.name===selected);
+  select.innerHTML='<option value="">Sin subcategoría</option>'+
+    (selected&&!hasSelected?`<option value="${esc(selected)}">${esc(selected)} (actual)</option>`:'')+
+    options.map(item=>`<option value="${esc(item.name)}">${esc(item.name)}</option>`).join('');
+  select.value=selected||'';
+  $('#product-subcategory-hint').textContent=options.length
+    ?'Selecciona una subcategoría de esta categoría.'
+    :category?'Esta categoría aún no tiene subcategorías. Puedes dejarlo sin subcategoría o crear una en la sección Subcategorías.'
+      :'Las subcategorías disponibles aparecerán al conectar con Supabase.';
+}
 function renderOfferChoices(selected=''){
   if(offerLoadState==='loading'){$('#offer-product').innerHTML='<option value="">Cargando productos…</option>';return}
   if(offerLoadState==='error'){$('#offer-product').innerHTML='<option value="">No se pudieron cargar los productos</option>';return}
@@ -72,11 +96,12 @@ async function loadOfferProducts(){
   }
 }
 function closeProductModal(){const modal=$('#product-modal');modal.hidden=true;document.body.classList.remove('modal-open')}
-function resetProductForm(){const form=$('#product-form');form.reset();form.elements.id.value='';$('#product-form-title').textContent='Nuevo producto';renderProductCategories();closeProductModal()}
+function resetProductForm(){const form=$('#product-form');form.reset();form.elements.id.value='';$('#product-form-title').textContent='Nuevo producto';renderProductCategories(categories[0]||'');closeProductModal()}
 function openProductForm(product=null,selectedCategory=categories[0]){
-  const form=$('#product-form');renderProductCategories(product?.category||selectedCategory);form.reset();form.elements.id.value=product?.id||'';
-  form.elements.name.value=product?.name||'';form.elements.subcategory.value=product?.subcategory||'';form.elements.price.value=product?.price??'';form.elements.description.value=product?.description||'';
+  const form=$('#product-form');form.reset();renderProductCategories(product?.category||selectedCategory);form.elements.id.value=product?.id||'';
+  form.elements.name.value=product?.name||'';form.elements.price.value=product?.price??'';form.elements.description.value=product?.description||'';
   if(product)form.elements.category.value=product.category;
+  renderProductSubcategories(form.elements.category.value,product?.subcategory||'');
   $('#product-form-title').textContent=product?'Editar producto':'Nuevo producto';
   $('#product-modal').hidden=false;document.body.classList.add('modal-open');form.elements.name.focus();
 }
@@ -139,17 +164,26 @@ function refreshAppearance(){
     form.elements[`removeHeroImage${index+1}`].checked=false;
     form.elements[`heroImage${index+1}`].value='';
   }
+  setImagePreview('#hero-preview',heroImages[0]||'/media/modelo.PNG');
+  const introImages=Array.isArray(settings.introImages)?settings.introImages:defaultIntroImages;
+  for(let index=0;index<2;index++){
+    const preview=$(`#intro-preview-${index+1}`);const empty=$(`#intro-empty-${index+1}`);
+    const image=introImages[index]||'';
+    preview.src=image?siteAsset(image):'';preview.hidden=!image;empty.hidden=Boolean(image);
+    form.elements[`removeIntroImage${index+1}`].checked=false;
+    form.elements[`introImage${index+1}`].value='';
+  }
   setImagePreview('#category-preview',settings.categoryImage,'/media/img/categorias_fondo.avif');
 }
 
 async function loadAppearance(){
   try{
     if(!supabase)throw new Error('No hay conexión con Supabase.');
-    const {data,error}=await supabase.from('site_settings').select('hero_prefix,hero_highlight,hero_suffix,exchange_rate,hero_image_urls,hero_image_url,category_image_url').eq('id',1).maybeSingle();
+    const {data,error}=await supabase.from('site_settings').select('hero_prefix,hero_highlight,hero_suffix,exchange_rate,hero_image_urls,hero_image_url,intro_image_urls,category_image_url').eq('id',1).maybeSingle();
     if(error)throw error;
     if(!data)throw new Error('No se encontró la configuración guardada.');
     const heroImages=(data.hero_image_urls||[]).filter(Boolean);if(!heroImages.length&&data.hero_image_url)heroImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',categoryImage:data.category_image_url||''};
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
     localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();clearFetchError('Apariencia del panel');
@@ -239,14 +273,15 @@ async function loadCategoriesAndSubcategories(){
   if(subcategoryError){
     subcategoryLoadError='No se pudieron cargar las subcategorías.';subcategories=[];
     showFetchError('Subcategorías del panel',subcategoryError,'No se pudo mostrar la lista guardada.');
-    renderSubcategoryList();return;
+    renderProductCategories();renderSubcategoryList();return;
   }
   clearFetchError('Subcategorías del panel');subcategoryLoadError='';
-  subcategories=loadedSubcategories||[];renderSubcategoryList();
+  subcategories=loadedSubcategories||[];renderProductCategories();renderSubcategoryList();
 }
 
 document.querySelectorAll('.admin-nav-item').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.panel)));
 $('#new-product-button').addEventListener('click',()=>openProductForm());
+$('#product-form select[name="category"]').addEventListener('change',event=>renderProductSubcategories(event.currentTarget.value));
 $('#cancel-product').addEventListener('click',resetProductForm);
 $('#product-modal').addEventListener('click',event=>{if(event.target.id==='product-modal')resetProductForm()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('#product-modal').hidden)resetProductForm()});
@@ -311,7 +346,8 @@ $('#appearance-form').addEventListener('submit',async event=>{
     const exchangeRate=Number(form.elements.exchangeRate.value);
     if(!exchangeRate||exchangeRate<=0){notify('Introduce una tasa de cambio válida.');return}
     const savedHeroImages=Array.isArray(settings.heroImages)?settings.heroImages:(settings.heroImage?[settings.heroImage]:[]);
-    const heroImages=[];let categoryImage=settings.categoryImage||'';
+    const savedIntroImages=Array.isArray(settings.introImages)?settings.introImages:defaultIntroImages;
+    const heroImages=[];const introImages=[];let categoryImage=settings.categoryImage||'';
     const compressedImages=[];
     for(let index=0;index<3;index++){
       const file=form.elements[`heroImage${index+1}`].files[0];
@@ -320,12 +356,19 @@ $('#appearance-form').addEventListener('submit',async event=>{
       if(file){const optimized=await optimizeImage(file);compressedImages.push(optimized);image=await uploadAppearanceImage(optimized.dataURL,`hero-${index+1}`)}
       if(image)heroImages.push(image);
     }
+    for(let index=0;index<2;index++){
+      const file=form.elements[`introImage${index+1}`].files[0];
+      if(form.elements[`removeIntroImage${index+1}`].checked)continue;
+      let image=savedIntroImages[index]||'';
+      if(file){const optimized=await optimizeImage(file);compressedImages.push(optimized);image=await uploadAppearanceImage(optimized.dataURL,`intro-${index+1}`)}
+      if(image)introImages.push(image);
+    }
     if(form.elements.categoryImage.files[0]){const optimized=await optimizeImage(form.elements.categoryImage.files[0]);compressedImages.push(optimized);categoryImage=await uploadAppearanceImage(optimized.dataURL,'categories')}
-    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
+    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,intro_image_urls:introImages,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
     const {data,error}=await supabase.from('site_settings').update(values).eq('id',1).select().single();
     if(error)throw error;
     const savedImages=(data.hero_image_urls||[]).filter(Boolean);if(!savedImages.length&&data.hero_image_url)savedImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',categoryImage:data.category_image_url||''};
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();form.elements.categoryImage.value='';clearFetchError('Apariencia del panel');clearFetchError('Guardar apariencia');notify('Apariencia guardada en Supabase.'+compressionSummary(compressedImages));
   }catch(error){showFetchError('Guardar apariencia',error,'No se guardaron los cambios. Revisa la conexión y los permisos de Supabase.');notify('No se pudo guardar la apariencia.')}
@@ -342,6 +385,19 @@ for(let slot=1;slot<=3;slot++){
   $('#appearance-form').elements[`removeHeroImage${slot}`].addEventListener('change',event=>{
     if(!event.currentTarget.checked)return;
     const preview=$(`#hero-preview-${slot}`);const empty=$(`#hero-empty-${slot}`);
+    preview.hidden=true;empty.hidden=false;
+  });
+}
+for(let slot=1;slot<=2;slot++){
+  $('#appearance-form').elements[`introImage${slot}`].addEventListener('change',event=>{
+    const file=event.currentTarget.files[0];if(!file)return;
+    const preview=$(`#intro-preview-${slot}`);const empty=$(`#intro-empty-${slot}`);
+    preview.src=URL.createObjectURL(file);preview.hidden=false;empty.hidden=true;
+    $('#appearance-form').elements[`removeIntroImage${slot}`].checked=false;
+  });
+  $('#appearance-form').elements[`removeIntroImage${slot}`].addEventListener('change',event=>{
+    if(!event.currentTarget.checked)return;
+    const preview=$(`#intro-preview-${slot}`);const empty=$(`#intro-empty-${slot}`);
     preview.hidden=true;empty.hidden=false;
   });
 }

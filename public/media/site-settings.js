@@ -16,4 +16,14 @@ try{
   if(settings.heroPrefix!==undefined){const node=document.querySelector('#hero-slogan-prefix');if(node)node.textContent=settings.heroPrefix}
   if(settings.heroHighlight!==undefined){const node=document.querySelector('#hero-slogan-highlight');if(node)node.textContent=settings.heroHighlight}
   if(settings.heroSuffix!==undefined){const node=document.querySelector('#hero-slogan-suffix');if(node)node.textContent=settings.heroSuffix}
+  if(Array.isArray(settings.introImages)){
+    const visuals=document.querySelector('.home-product-visuals');
+    const figures=visuals?.querySelectorAll('.home-product-shot')||[];
+    figures.forEach((figure,index)=>{
+      const image=settings.introImages[index];
+      if(image){figure.querySelector('img').src=siteAsset(image);figure.hidden=false}
+      else figure.hidden=true;
+    });
+    if(visuals)visuals.hidden=settings.introImages.length===0;
+  }
 }catch(error){console.warn('No se pudieron cargar los ajustes de Marea Azul.',error)}

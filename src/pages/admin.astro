@@ -39,7 +39,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
           <div class="admin-form-grid">
             <label>Nombre<input name="name" required></label>
             <label>Categoría<select name="category" required></select></label>
-            <label>Subcategoría<input name="subcategory" placeholder="Ej. Hidratación"></label>
+            <label>Subcategoría<select name="subcategory"></select><small id="product-subcategory-hint">Las opciones dependen de la categoría seleccionada.</small></label>
             <label>Precio (USD)<input name="price" type="number" min="0" step="0.01" required></label>
             <label class="wide">Descripción<textarea name="description" rows="3"></textarea></label>
             <label>Foto del producto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Se reduce automáticamente al guardar. Si editas, déjala vacía para conservar la foto.</small></label>
@@ -99,6 +99,22 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
             })}
           </div>
           <p class="appearance-help">Puedes guardar hasta 3 imágenes. Se mostrarán en el orden indicado y cambiarán cada 2 segundos.</p>
+          <h3 class="appearance-subheading">Fotos de inspiración en Inicio</h3>
+          <p class="appearance-help">Administra las dos imágenes que aparecen debajo de la historia de Marea Azul.</p>
+          <div class="intro-image-slots">
+            {Array.from({ length: 2 }, (_, index) => {
+              const slot = index + 1;
+              return (
+                <div class="intro-image-slot">
+                  <p class="hero-image-priority">Foto de inspiración {slot}</p>
+                  <img class="intro-image-preview" id={`intro-preview-${slot}`} alt={`Vista previa de inspiración ${slot}`} hidden />
+                  <p class="intro-image-empty" id={`intro-empty-${slot}`}>Sin imagen asignada</p>
+                  <label>Seleccionar o reemplazar<input name={`introImage${slot}`} type="file" accept="image/jpeg,image/png,image/webp" /><small>Se comprime automáticamente.</small></label>
+                  <label class="hero-image-remove"><input name={`removeIntroImage${slot}`} type="checkbox" /> Quitar esta imagen</label>
+                </div>
+              );
+            })}
+          </div>
           <label>Tasa de cambio (CUP por 1 USD)<input name="exchangeRate" type="number" min="1" step="1" placeholder="320"></label>
           <hr>
           <h3>Fondo de Productos</h3>

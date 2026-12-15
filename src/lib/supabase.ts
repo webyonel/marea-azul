@@ -26,6 +26,7 @@ export interface AppearanceSettings {
 	heroSuffix: string;
 	exchangeRate: number;
 	heroImages: string[];
+	introImages: string[];
 	heroImage: string;
 	categoryImage: string;
 }
@@ -69,7 +70,7 @@ export async function fetchAppearance(): Promise<AppearanceSettings | null> {
 	try {
 		const { data, error } = await supabase
 			.from('site_settings')
-			.select('hero_prefix, hero_highlight, hero_suffix, exchange_rate, hero_image_urls, hero_image_url, category_image_url')
+			.select('hero_prefix, hero_highlight, hero_suffix, exchange_rate, hero_image_urls, hero_image_url, intro_image_urls, category_image_url')
 			.eq('id', 1)
 			.maybeSingle();
 
@@ -85,12 +86,14 @@ export async function fetchAppearance(): Promise<AppearanceSettings | null> {
 		clearAppError('Apariencia del sitio');
 		const heroImages = (data.hero_image_urls ?? []).filter((image): image is string => Boolean(image));
 		if (heroImages.length === 0 && data.hero_image_url) heroImages.push(data.hero_image_url);
+		const introImages = (data.intro_image_urls ?? []).filter((image): image is string => Boolean(image));
 		return {
 			heroPrefix: data.hero_prefix,
 			heroHighlight: data.hero_highlight,
 			heroSuffix: data.hero_suffix,
 			exchangeRate: Number(data.exchange_rate),
 			heroImages,
+			introImages,
 			heroImage: heroImages[0] ?? '',
 			categoryImage: data.category_image_url ?? '',
 		};

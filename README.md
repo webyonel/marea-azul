@@ -19,7 +19,7 @@ Configura también `PUBLIC_SITE_URL` con la URL pública final; se usa para los 
 
 - `public.categories` contiene las 12 categorías ordenadas de la tienda.
 - `public.subcategories` vincula subcategorías (nombre y foto) con su categoría. El panel permite crearlas, editarlas y eliminarlas; se muestran en la página de categoría correspondiente.
-- `public.site_settings` guarda el eslogan del hero, tasa CUP/USD y hasta tres imágenes rotativas; el Inicio alterna las imágenes en el orden configurado cada dos segundos.
+- `public.site_settings` guarda el eslogan, tasa CUP/USD, hasta tres imágenes rotativas del hero y las dos fotos de inspiración de Inicio.
 - Las imágenes de apariencia y subcategorías se guardan en el bucket público `site-appearance`; solo usuarios autenticados pueden subirlas.
 - `public.products` contiene los campos del catálogo, incluyendo `sale_price` para ofertas.
 - Las ofertas se guardan en `products.sale_price`; usuarios autenticados solo tienen permiso de actualizar esa columna.
