@@ -26,7 +26,8 @@ const catalogs = {
 };
 catalogs.Bodycare={subcategories:[...catalogs.Geles.subcategories,...catalogs.Exfoliantes.subcategories],products:[...catalogs.Geles.products,...catalogs.Exfoliantes.products]};
 const params=new URLSearchParams(location.search);
-const requested=document.querySelector('#category-title')?.textContent?.trim()||params.get('categoria')||'Haircare';
+const categoryTitle=document.querySelector('#category-title');
+const requested=categoryTitle?.dataset.category?.trim()||categoryTitle?.textContent?.trim()||params.get('categoria')||'Haircare';
 const siteBase=document.body?.dataset.siteBase||'/';
 const sitePath=path=>`${siteBase}${String(path).replace(/^\/+/, '')}`;
 const catalog=catalogs[requested]||{subcategories:[],products:[]};
@@ -41,11 +42,11 @@ const databaseSubcategories=(()=>{try{return JSON.parse(localStorage.getItem('ma
 if(Array.isArray(databaseSubcategories))catalog.subcategories=databaseSubcategories;
 const productImage=image=>!image?'':/^(https?:|data:)/i.test(image)?image:`https://images.unsplash.com/${image}?auto=format&fit=crop&w=700&q=80`;
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const categoryTitle=document.querySelector('#category-title');
 const subcategoryList=document.querySelector('#subcategory-list');
 const productsGrid=document.querySelector('#category-product-grid');
-categoryTitle.textContent=title;
-document.title=`${title} — Marea Azul`;
+const displayTitle=categoryTitle.dataset.displayTitle||title;
+categoryTitle.textContent=displayTitle;
+document.title=`${displayTitle} — Marea Azul`;
 let currentFilter='Todos';
 function renderSubcategories(){
   subcategoryList.innerHTML=catalog.subcategories.length?catalog.subcategories.map(item=>`<button class="subcategory-card" data-subcategory="${escapeHTML(item.name)}"><span class="subcategory-photo" style="background-image:url('${escapeHTML(productImage(item.image))}')"></span><strong>${escapeHTML(item.name)}</strong></button>`).join(''):'<p class="empty-products">Aún no hay subcategorías para esta categoría.</p>';

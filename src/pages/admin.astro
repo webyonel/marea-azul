@@ -70,7 +70,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
           <input type="hidden" name="categoryId">
           <h3 id="subcategory-form-title">Nueva subcategoría</h3>
           <label>Nombre<input name="name" required maxlength="80" placeholder="Ej. Limpieza facial"></label>
-          <label>Foto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>Se comprime automáticamente al subirla. Obligatoria al crear; al editar, déjala vacía para conservarla.</small></label>
+          <label>Foto<input name="image" type="file" accept="image/jpeg,image/png,image/webp"><small>Ideal 1080 × 1440 px (vertical 3:4). Se comprime automáticamente al subirla. Obligatoria al crear; al editar, déjala vacía para conservarla.</small></label>
           <img class="subcategory-image-preview" id="subcategory-image-preview" alt="Vista previa de la subcategoría" hidden>
           <div class="subcategory-form-actions"><button class="admin-button" type="submit">GUARDAR SUBCATEGORÍA</button><button class="text-button" id="cancel-subcategory" type="button">Cancelar</button></div>
         </form>

@@ -3,8 +3,10 @@ import { clearAppError, reportAppError } from '../lib/app-errors';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
+const categoryTitleElement = document.querySelector<HTMLElement>('#category-title');
 const requestedCategory =
-	document.querySelector<HTMLElement>('#category-title')?.textContent?.trim() ||
+	categoryTitleElement?.dataset.category?.trim() ||
+	categoryTitleElement?.textContent?.trim() ||
 	new URLSearchParams(window.location.search).get('categoria') ||
 	'Haircare';
 const products = await fetchProducts(`Productos de ${requestedCategory}`);
