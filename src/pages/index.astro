@@ -1,11 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { fetchAppearanceForBuild } from "../lib/supabase";
+import { fetchAppearanceForBuild, HOME_TEXT_DEFAULTS } from "../lib/supabase";
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const appearance = await fetchAppearanceForBuild();
 const introImages = appearance?.introImages ?? [];
 const cssImage = (source: string) => `url("${source.replace(/["\\]/g, '\\$&')}")`;
 const heroImageStyle = appearance?.heroImages[0] ? `--hero-image:${cssImage(appearance.heroImages[0])}` : undefined;
+const heroSubtitle = appearance?.heroSubtitle || HOME_TEXT_DEFAULTS.heroSubtitle;
+const introHeadingLine1 = appearance?.introHeadingLine1 || HOME_TEXT_DEFAULTS.introHeadingLine1;
+const introHeadingLine2 = appearance?.introHeadingLine2 || HOME_TEXT_DEFAULTS.introHeadingLine2;
+const trimmedLine2 = introHeadingLine2.trim();
+const line2Split = trimmedLine2.lastIndexOf(' ');
+const introHeadingLine2Prefix = line2Split > 0 ? `${trimmedLine2.slice(0, line2Split)} ` : '';
+const introHeadingHighlight = line2Split > 0 ? trimmedLine2.slice(line2Split + 1) : trimmedLine2;
 ---
 <Layout title="Marea Azul — Ritual de belleza">
 
@@ -18,10 +25,10 @@ const heroImageStyle = appearance?.heroImages[0] ? `--hero-image:${cssImage(appe
   <main>
     <section class="hero" id="inicio">
       <div class="hero-image" role="img" aria-label="Modelo de Marea Azul" style={heroImageStyle}></div>
-      <div class="hero-content"><h1><span id="hero-slogan-prefix">El placer de</span><br><em id="hero-slogan-highlight">elegirte</em><br><span id="hero-slogan-suffix">todos los días.</span></h1><p>El cuidado que florece cuando te eliges.</p><span class="hero-signature">Con cariño, Marea Azul</span></div>
+      <div class="hero-content"><h1><span id="hero-slogan-prefix">El placer de</span><br><em id="hero-slogan-highlight">elegirte</em><br><span id="hero-slogan-suffix">todos los días.</span></h1><p id="hero-subtitle">{heroSubtitle}</p><span class="hero-signature">Con cariño, Marea Azul</span></div>
       <div class="hero-index"><i></i> BELLEZA A TU MANERA</div>
     </section>
-    <section class="intro section-pad" id="historia"><p class="eyebrow">NUESTRA HISTORIA</p><h2>Nacimos para celebrar<br>el arte de <em>cuidarte.</em></h2><p class="intro-copy" id="intro-copy">Marea Azul es un espacio creado para que cada mujer encuentre esos pequeños esenciales que la hacen sentirse bien. Creemos que cuidarte no es un lujo: es una forma de volver a ti, un ritual a la vez.</p>
+    <section class="intro section-pad" id="historia"><p class="eyebrow">NUESTRA HISTORIA</p><h2 id="intro-heading"><span id="intro-heading-line1">{introHeadingLine1}</span><br><span id="intro-heading-line2">{introHeadingLine2Prefix}<em id="intro-heading-highlight">{introHeadingHighlight}</em></span></h2><p class="intro-copy" id="intro-copy">Marea Azul es un espacio creado para que cada mujer encuentre esos pequeños esenciales que la hacen sentirse bien. Creemos que cuidarte no es un lujo: es una forma de volver a ti, un ritual a la vez.</p>
       <div class="home-product-visuals" aria-label="Inspiración en productos de cuidado personal" hidden={introImages.length === 0}>
         <figure class="home-product-shot shot-left" hidden={!introImages[0]}><img src={introImages[0] || undefined} alt="Esenciales para el cuidado de la piel" loading="lazy"><figcaption>RITUAL DE PIEL</figcaption></figure>
         <figure class="home-product-shot shot-right" hidden={!introImages[1]}><img src={introImages[1] || undefined} alt="Productos para el cuidado personal" loading="lazy"><figcaption>UN MOMENTO PARA TI</figcaption></figure>

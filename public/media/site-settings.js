@@ -16,6 +16,21 @@ try{
   if(settings.heroPrefix!==undefined){const node=document.querySelector('#hero-slogan-prefix');if(node)node.textContent=settings.heroPrefix}
   if(settings.heroHighlight!==undefined){const node=document.querySelector('#hero-slogan-highlight');if(node)node.textContent=settings.heroHighlight}
   if(settings.heroSuffix!==undefined){const node=document.querySelector('#hero-slogan-suffix');if(node)node.textContent=settings.heroSuffix}
+  if(settings.heroSubtitle!==undefined){const node=document.querySelector('#hero-subtitle');if(node)node.textContent=settings.heroSubtitle}
+  if(settings.introHeadingLine1!==undefined){const node=document.querySelector('#intro-heading-line1');if(node)node.textContent=settings.introHeadingLine1}
+  if(settings.introHeadingLine2!==undefined){
+    const node=document.querySelector('#intro-heading-line2');
+    if(node){
+      const value=String(settings.introHeadingLine2).trim();
+      const cut=value.lastIndexOf(' ');
+      node.replaceChildren();
+      if(cut>0)node.append(`${value.slice(0,cut)} `);
+      const highlight=document.createElement('em');
+      highlight.id='intro-heading-highlight';
+      highlight.textContent=cut>0?value.slice(cut+1):value;
+      node.append(highlight);
+    }
+  }
   if(settings.introText!==undefined){const node=document.querySelector('#intro-copy');if(node)node.textContent=settings.introText}
   if(Array.isArray(settings.introImages)){
     const visuals=document.querySelector('.home-product-visuals');

@@ -24,6 +24,9 @@ export interface AppearanceSettings {
 	heroPrefix: string;
 	heroHighlight: string;
 	heroSuffix: string;
+	heroSubtitle: string;
+	introHeadingLine1: string;
+	introHeadingLine2: string;
 	introText: string;
 	exchangeRate: number;
 	heroImages: string[];
@@ -77,16 +80,43 @@ interface SiteSettingsRow {
 	category_image_url: string | null;
 }
 
+export const HOME_TEXT_DEFAULTS = {
+	heroSubtitle: 'El cuidado que florece cuando te eliges.',
+	introHeadingLine1: 'Nacimos para celebrar',
+	introHeadingLine2: 'el arte de cuidarte.',
+};
+
+function parseHomeTexts(value: string | null) {
+	const fallback = { ...HOME_TEXT_DEFAULTS, introText: value ?? '' };
+	if (!value || !value.trim().startsWith('{')) return fallback;
+
+	try {
+		const parsed = JSON.parse(value) as Record<string, unknown>;
+		return {
+			introText: typeof parsed.introText === 'string' ? parsed.introText : '',
+			heroSubtitle: typeof parsed.heroSubtitle === 'string' ? parsed.heroSubtitle : HOME_TEXT_DEFAULTS.heroSubtitle,
+			introHeadingLine1: typeof parsed.introHeadingLine1 === 'string' ? parsed.introHeadingLine1 : HOME_TEXT_DEFAULTS.introHeadingLine1,
+			introHeadingLine2: typeof parsed.introHeadingLine2 === 'string' ? parsed.introHeadingLine2 : HOME_TEXT_DEFAULTS.introHeadingLine2,
+		};
+	} catch {
+		return fallback;
+	}
+}
+
 function mapAppearance(data: SiteSettingsRow): AppearanceSettings {
 	const heroImages = (data.hero_image_urls ?? []).filter((image): image is string => Boolean(image));
 	if (heroImages.length === 0 && data.hero_image_url) heroImages.push(data.hero_image_url);
 	const introImages = (data.intro_image_urls ?? []).filter((image): image is string => Boolean(image));
+	const homeTexts = parseHomeTexts(data.intro_text);
 
 	return {
 		heroPrefix: data.hero_prefix,
 		heroHighlight: data.hero_highlight,
 		heroSuffix: data.hero_suffix,
-		introText: data.intro_text ?? '',
+		heroSubtitle: homeTexts.heroSubtitle,
+		introHeadingLine1: homeTexts.introHeadingLine1,
+		introHeadingLine2: homeTexts.introHeadingLine2,
+		introText: homeTexts.introText,
 		exchangeRate: Number(data.exchange_rate),
 		heroImages,
 		introImages,

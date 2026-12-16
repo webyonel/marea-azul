@@ -6,6 +6,20 @@ const defaultIntroImages=[
   'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=85',
   'https://images.unsplash.com/photo-1600612253971-422e7f7faeb6?auto=format&fit=crop&w=700&q=85'
 ];
+const HOME_TEXT_DEFAULTS={heroSubtitle:'El cuidado que florece cuando te eliges.',introHeadingLine1:'Nacimos para celebrar',introHeadingLine2:'el arte de cuidarte.'};
+function parseHomeTexts(value){
+  const fallback={...HOME_TEXT_DEFAULTS,introText:typeof value==='string'?value:''};
+  if(typeof value!=='string'||!value.trim().startsWith('{'))return fallback;
+  try{
+    const parsed=JSON.parse(value);
+    return {
+      introText:typeof parsed.introText==='string'?parsed.introText:'',
+      heroSubtitle:typeof parsed.heroSubtitle==='string'?parsed.heroSubtitle:HOME_TEXT_DEFAULTS.heroSubtitle,
+      introHeadingLine1:typeof parsed.introHeadingLine1==='string'?parsed.introHeadingLine1:HOME_TEXT_DEFAULTS.introHeadingLine1,
+      introHeadingLine2:typeof parsed.introHeadingLine2==='string'?parsed.introHeadingLine2:HOME_TEXT_DEFAULTS.introHeadingLine2
+    };
+  }catch{return fallback}
+}
 let categories=['Skincare','Bodycare','Haircare','Makeup','VS PINK',"Victoria's Secret",'Bath & Body Works','Clothing','Bags & Shoes','Accessories','Home','Change'];
 let categoryRows=[];
 let subcategories=[];
@@ -159,6 +173,9 @@ function refreshAppearance(){
   form.elements.heroPrefix.value=settings.heroPrefix??'El placer de';
   form.elements.heroHighlight.value=settings.heroHighlight??'elegirte';
   form.elements.heroSuffix.value=settings.heroSuffix??'todos los días.';
+  form.elements.heroSubtitle.value=settings.heroSubtitle??HOME_TEXT_DEFAULTS.heroSubtitle;
+  form.elements.introHeadingLine1.value=settings.introHeadingLine1??HOME_TEXT_DEFAULTS.introHeadingLine1;
+  form.elements.introHeadingLine2.value=settings.introHeadingLine2??HOME_TEXT_DEFAULTS.introHeadingLine2;
   form.elements.introText.value=settings.introText??'';
   form.elements.exchangeRate.value=Number(settings.exchangeRate)||320;
   const heroImages=Array.isArray(settings.heroImages)?settings.heroImages.filter(Boolean):settings.heroImage?[settings.heroImage]:[];
@@ -188,7 +205,8 @@ async function loadAppearance(){
     if(error)throw error;
     if(!data)throw new Error('No se encontró la configuración guardada.');
     const heroImages=(data.hero_image_urls||[]).filter(Boolean);if(!heroImages.length&&data.hero_image_url)heroImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,introText:data.intro_text||'',exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
+    const homeTexts=parseHomeTexts(data.intro_text);
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,heroSubtitle:homeTexts.heroSubtitle,introHeadingLine1:homeTexts.introHeadingLine1,introHeadingLine2:homeTexts.introHeadingLine2,introText:homeTexts.introText,exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
     localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();clearFetchError('Apariencia del panel');
@@ -407,11 +425,14 @@ $('#appearance-form').addEventListener('submit',async event=>{
       if(image)introImages.push(image);
     }
     if(form.elements.categoryImage.files[0]){const optimized=await optimizeImage(form.elements.categoryImage.files[0]);compressedImages.push(optimized);categoryImage=await uploadAppearanceImage(optimized.dataURL,'categories')}
-    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),intro_text:form.elements.introText.value.trim(),exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,intro_image_urls:introImages,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
+    const introTextValue=form.elements.introText.value.trim();
+    const introTextPayload=JSON.stringify({introText:introTextValue,heroSubtitle:form.elements.heroSubtitle.value.trim(),introHeadingLine1:form.elements.introHeadingLine1.value.trim(),introHeadingLine2:form.elements.introHeadingLine2.value.trim()});
+    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),intro_text:introTextPayload,exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,intro_image_urls:introImages,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
     const {data,error}=await supabase.from('site_settings').update(values).eq('id',1).select().single();
     if(error)throw error;
     const savedImages=(data.hero_image_urls||[]).filter(Boolean);if(!savedImages.length&&data.hero_image_url)savedImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,introText:data.intro_text||'',exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
+    const savedHomeTexts=parseHomeTexts(data.intro_text);
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,heroSubtitle:savedHomeTexts.heroSubtitle,introHeadingLine1:savedHomeTexts.introHeadingLine1,introHeadingLine2:savedHomeTexts.introHeadingLine2,introText:savedHomeTexts.introText,exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();form.elements.categoryImage.value='';clearFetchError('Apariencia del panel');clearFetchError('Guardar apariencia');notify('Apariencia guardada en Supabase.'+compressionSummary(compressedImages));
   }catch(error){showFetchError('Guardar apariencia',error,'No se guardaron los cambios. Revisa la conexión y los permisos de Supabase.');notify('No se pudo guardar la apariencia.')}
