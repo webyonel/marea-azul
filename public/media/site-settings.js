@@ -16,6 +16,7 @@ try{
   if(settings.heroPrefix!==undefined){const node=document.querySelector('#hero-slogan-prefix');if(node)node.textContent=settings.heroPrefix}
   if(settings.heroHighlight!==undefined){const node=document.querySelector('#hero-slogan-highlight');if(node)node.textContent=settings.heroHighlight}
   if(settings.heroSuffix!==undefined){const node=document.querySelector('#hero-slogan-suffix');if(node)node.textContent=settings.heroSuffix}
+  if(settings.introText!==undefined){const node=document.querySelector('#intro-copy');if(node)node.textContent=settings.introText}
   if(Array.isArray(settings.introImages)){
     const visuals=document.querySelector('.home-product-visuals');
     const figures=visuals?.querySelectorAll('.home-product-shot')||[];

@@ -159,6 +159,7 @@ function refreshAppearance(){
   form.elements.heroPrefix.value=settings.heroPrefix??'El placer de';
   form.elements.heroHighlight.value=settings.heroHighlight??'elegirte';
   form.elements.heroSuffix.value=settings.heroSuffix??'todos los días.';
+  form.elements.introText.value=settings.introText??'';
   form.elements.exchangeRate.value=Number(settings.exchangeRate)||320;
   const heroImages=Array.isArray(settings.heroImages)?settings.heroImages.filter(Boolean):settings.heroImage?[settings.heroImage]:[];
   for(let index=0;index<3;index++){
@@ -183,11 +184,11 @@ function refreshAppearance(){
 async function loadAppearance(){
   try{
     if(!supabase)throw new Error('No hay conexión con Supabase.');
-    const {data,error}=await supabase.from('site_settings').select('hero_prefix,hero_highlight,hero_suffix,exchange_rate,hero_image_urls,hero_image_url,intro_image_urls,category_image_url').eq('id',1).maybeSingle();
+    const {data,error}=await supabase.from('site_settings').select('hero_prefix,hero_highlight,hero_suffix,intro_text,exchange_rate,hero_image_urls,hero_image_url,intro_image_urls,category_image_url').eq('id',1).maybeSingle();
     if(error)throw error;
     if(!data)throw new Error('No se encontró la configuración guardada.');
     const heroImages=(data.hero_image_urls||[]).filter(Boolean);if(!heroImages.length&&data.hero_image_url)heroImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,introText:data.intro_text||'',exchangeRate:Number(data.exchange_rate),heroImages,heroImage:heroImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
     localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();clearFetchError('Apariencia del panel');
@@ -406,11 +407,11 @@ $('#appearance-form').addEventListener('submit',async event=>{
       if(image)introImages.push(image);
     }
     if(form.elements.categoryImage.files[0]){const optimized=await optimizeImage(form.elements.categoryImage.files[0]);compressedImages.push(optimized);categoryImage=await uploadAppearanceImage(optimized.dataURL,'categories')}
-    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,intro_image_urls:introImages,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
+    const values={hero_prefix:form.elements.heroPrefix.value.trim(),hero_highlight:form.elements.heroHighlight.value.trim(),hero_suffix:form.elements.heroSuffix.value.trim(),intro_text:form.elements.introText.value.trim(),exchange_rate:exchangeRate,hero_image_urls:heroImages,hero_image_url:heroImages[0]||null,intro_image_urls:introImages,category_image_url:categoryImage||null,updated_at:new Date().toISOString()};
     const {data,error}=await supabase.from('site_settings').update(values).eq('id',1).select().single();
     if(error)throw error;
     const savedImages=(data.hero_image_urls||[]).filter(Boolean);if(!savedImages.length&&data.hero_image_url)savedImages.push(data.hero_image_url);
-    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
+    settings={heroPrefix:data.hero_prefix,heroHighlight:data.hero_highlight,heroSuffix:data.hero_suffix,introText:data.intro_text||'',exchangeRate:Number(data.exchange_rate),heroImages:savedImages,heroImage:savedImages[0]||'',introImages:(data.intro_image_urls||[]).filter(Boolean),categoryImage:data.category_image_url||''};
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));localStorage.setItem('marea-rate',String(settings.exchangeRate));
     refreshAppearance();form.elements.categoryImage.value='';clearFetchError('Apariencia del panel');clearFetchError('Guardar apariencia');notify('Apariencia guardada en Supabase.'+compressionSummary(compressedImages));
   }catch(error){showFetchError('Guardar apariencia',error,'No se guardaron los cambios. Revisa la conexión y los permisos de Supabase.');notify('No se pudo guardar la apariencia.')}
